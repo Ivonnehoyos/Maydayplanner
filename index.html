@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Day Planner</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f7f4ef;
+  color: #514b43;
+}
+header {
+  background: #e9e1d6;
+  padding: 30px 8%;
+}
+header h1 {
+  font-family: Georgia, serif;
+  font-size: 34px;
+  margin: 0;
+}
+header p { color: #82796e; }
+main {
+  max-width: 1000px;
+  margin: 35px auto;
+  padding: 0 20px;
+}
+h2 { font-family: Georgia, serif; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
+  gap: 18px;
+}
+.card {
+  background: white;
+  padding: 22px;
+  border-radius: 14px;
+  box-shadow: 0 3px 14px #00000008;
+}
+input, button {
+  padding: 11px;
+  border: 1px solid #ddd4c9;
+  border-radius: 8px;
+  font-size: 14px;
+  margin: 4px 0;
+}
+input { max-width: 100%; }
+button {
+  background: #998675;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+button:hover { background: #776655; }
+ul { padding-left: 20px; }
+li { margin: 12px 0; }
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #968b7e;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>My Day Planner</h1>
+  <p>Organize your day. Focus on your goals. Enjoy your life.</p>
+</header>
+
+<main>
+  <h2 id="today">Welcome to your planner ✨</h2>
+
+  <div class="grid">
+
+    <section class="card">
+      <h2>📅 Calendar</h2>
+      <input type="date" id="calendarDate">
+      <p id="selectedDate">Choose an important date.</p>
+    </section>
+
+    <section class="card">
+      <h2>✓ My Tasks</h2>
+      <input id="taskInput" placeholder="Add a new task">
+      <button onclick="addTask()">Add Task</button>
+      <ul id="taskList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>🕒 Daily Schedule</h2>
+      <input type="time" id="scheduleTime">
+      <input id="scheduleInput" placeholder="Your activity">
+      <button onclick="addSchedule()">Add Activity</button>
+      <ul id="scheduleList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>⭐ Important Dates</h2>
+      <input type="date" id="importantDate">
+      <input id="importantInput" placeholder="Birthday or event">
+      <button onclick="addImportant()">Save Date</button>
+      <ul id="importantList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>🎯 My Goals</h2>
+      <input id="goalInput" placeholder="Write your goal">
+      <button onclick="addGoal()">Add Goal</button>
+      <ul id="goalList"></ul>
+    </section>
+
+    <section class="card">
+      <h2>🔔 Reminders</h2>
+      <input type="datetime-local" id="reminderTime">
+      <input id="reminderInput" placeholder="Reminder message">
+      <button onclick="addReminder()">Set Reminder</button>
+      <ul id="reminderList"></ul>
+    </section>
+
+  </div>
+</main>
+
+<footer>My Day Planner · Make every day meaningful ✨</footer>
+
+<script>
+function save(key, list) {
+  localStorage.setItem(key, JSON.stringify(list));
+}
+
+function load(key) {
+  return JSON.parse(localStorage.getItem(key) || "[]");
+}
+
+function addItem(key, inputIds, listId, format) {
+  const values = inputIds.map(id =>
+    document.getElementById(id).value.trim()
+  );
+  if (values.some(v => !v)) {
+    alert("Please complete all fields.");
+    return;
+  }
+  const items = load(key);
+  items.push(values);
+  save(key, items);
+  inputIds.forEach(id => document.getElementById(id).value = "");
+  render(key, listId, format);
+}
+
+function render(key, listId, format) {
+  const list = document.getElementById(listId);
+  list.innerHTML = "";
+  load(key).forEach((item, index) => {
+    const li = document.createElement("li");
+    li.textContent = format(item);
+    const remove = document.createElement("button");
+    remove.textContent = "×";
+    remove.style.marginLeft = "10px";
+    remove.onclick = () => {
+      const items = load(key);
+      items.splice(index, 1);
+      save(key, items);
+      render(key, listId, format);
+    };
+    li.appendChild(remove);
+    list.appendChild(li);
+  });
+}
+
+function addTask() {
+  addItem("tasks", ["taskInput"], "taskList", v => v[0]);
+}
+function addSchedule() {
+  addItem("schedule", ["scheduleTime","scheduleInput"],
+    "scheduleList", v => v[0] + " — " + v[1]);
+}
+function addImportant() {
+  addItem("important", ["importantDate","importantInput"],
+    "importantList", v => v[0] + " — " + v[1]);
+}
+function addGoal() {
+  addItem("goals", ["goalInput"], "goalList", v => "🎯 " + v[0]);
+}
+function addReminder() {
+  addItem("reminders", ["reminderTime","reminderInput"],
+    "reminderList", v => "🔔 " + v[0] + " — " + v[1]);
+}
+
+document.getElementById("today").textContent =
+  new Date().toLocaleDateString("en-CA", {
+    weekday: "long", year: "numeric", month: "long", day: "numeric"
+  });
+
+[
+  ["tasks","taskList",v=>v[0]],
+  ["schedule","scheduleList",v=>v[0]+" — "+v[1]],
+  ["important","importantList",v=>v[0]+" — "+v[1]],
+  ["goals","goalList",v=>"🎯 "+v[0]],
+  ["reminders","reminderList",v=>"🔔 "+v[0]+" — "+v[1]]
+].forEach(([key,id,format]) => render(key,id,format));
+
+document.getElementById("calendarDate").addEventListener("change", e => {
+  document.getElementById("selectedDate").textContent =
+    "Selected date: " + e.target.value;
+});
+</script>
+</body>
+</html>
