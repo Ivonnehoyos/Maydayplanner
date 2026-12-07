@@ -60,6 +60,26 @@ button,input,select{font:inherit}button{cursor:pointer}.app{display:flex;min-hei
 .goal-progress{height:6px;background:#f0f1f7;border-radius:20px;overflow:hidden;margin-top:7px}.goal-progress span{display:block;height:100%;background:linear-gradient(90deg,#52b99a,#82d4b7);border-radius:20px}
 .notification-setup{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;background:#f2f7ff;border:1px solid #e4efff;border-radius:12px;margin-bottom:13px}.notification-setup strong{font-size:11px;color:#4d6390}.notification-setup p{font-size:9px;line-height:1.45;color:var(--muted);margin:4px 0 0}.notification-setup .btn{font-size:10px;padding:9px 11px;flex-shrink:0}.goal-controls{display:flex;align-items:center;gap:8px;margin-top:7px}.goal-controls input{flex:1;accent-color:var(--mint)}.goal-percent{font-size:9px;color:var(--mint);font-weight:800;min-width:28px}
 footer{text-align:center;padding:30px 10px 8px;color:#a4a9ba;font-size:9px;letter-spacing:.5px}
+
+.inspiration{display:grid;grid-template-columns:1.15fr .85fr .85fr;gap:13px;margin:0 0 22px}
+.quote-card,.focus-card{border:1px solid var(--line);border-radius:18px;overflow:hidden;min-height:142px;position:relative}
+.quote-card{background:linear-gradient(120deg,#fff 0%,#f1efff 100%);padding:20px 22px;display:flex;flex-direction:column;justify-content:center}
+.quote-kicker{font-size:9px;letter-spacing:1.6px;font-weight:800;color:var(--purple);margin-bottom:10px}
+.quote-text{font-size:15px;line-height:1.5;font-weight:750;max-width:440px}
+.quote-sub{font-size:10px;color:var(--muted);margin-top:8px}
+.focus-card{padding:16px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:var(--shadow)}
+.focus-card.gym{background:linear-gradient(145deg,#263d52,#4b8f91 70%,#8fc9b2)}
+.focus-card.study{background:linear-gradient(145deg,#34385e,#7774bd 70%,#aaa6e5)}
+.focus-card:before,.focus-card:after{content:"";position:absolute;border:1px solid #ffffff45;border-radius:50%;pointer-events:none}
+.focus-card:before{width:135px;height:135px;right:-25px;top:-45px}
+.focus-card:after{width:85px;height:85px;right:0;top:-20px}
+.focus-art{position:absolute;right:17px;top:14px;font-size:31px;font-weight:300;color:#ffffffd9;z-index:1}
+.focus-label{font-size:9px;letter-spacing:1.5px;font-weight:800;opacity:.85;z-index:1}
+.focus-title{font-size:16px;font-weight:800;margin-top:5px;z-index:1}
+.focus-desc{font-size:10px;opacity:.85;margin-top:4px;z-index:1}
+@media(max-width:900px){.inspiration{grid-template-columns:1fr 1fr}.quote-card{grid-column:1/-1}}
+@media(max-width:520px){.inspiration{grid-template-columns:1fr 1fr;gap:8px}.quote-card{grid-column:1/-1;padding:17px}.focus-card{min-height:125px;padding:13px}.quote-text{font-size:13px}}
+
 @media(max-width:1000px){.sidebar{width:210px}.main{padding:24px 3%}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:680px){.app{display:block}.sidebar{width:100%;padding:11px 13px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;display:block}.brand{margin:0 0 9px}.brand-logo{width:34px;height:34px}.brand-name{font-size:14px}.brand-sub{font-size:8px}.nav-label,.sidebar-bottom{display:none}.sidebar nav{display:flex;overflow-x:auto;gap:4px;scrollbar-width:none}.sidebar nav::-webkit-scrollbar{display:none}.nav-link{white-space:nowrap;padding:8px 10px;margin:0;font-size:10px;gap:6px}.nav-icon{font-size:13px;width:auto}.main{padding:17px 13px}.topbar{margin-bottom:17px}.top-title{font-size:19px}.hero{padding:23px 19px;border-radius:18px}.hero h1{font-size:22px}.hero p{max-width:240px;line-height:1.5}.hero-mark{font-size:36px}.stats{gap:9px}.stat{padding:13px}.stat-number{font-size:23px}.grid{grid-template-columns:1fr;gap:12px}.card{padding:17px}.section-title{margin-top:22px}.top-actions{justify-content:flex-end}.today-pill{display:none}}
 @media(max-width:390px){.form-row{flex-wrap:wrap}.form-row .btn{width:100%}.day{min-height:37px}}
@@ -86,6 +106,7 @@ footer{text-align:center;padding:30px 10px 8px;color:#a4a9ba;font-size:9px;lette
   <div class="top-actions"><span class="today-pill">YOUR DAY, YOUR WAY</span><button class="btn btn-soft" id="exportBtn" type="button">Export backup</button><button class="btn btn-blue" id="importBtn" type="button">Import backup</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
  </div>
  <section class="hero"><div><h1 id="greeting">Hello, welcome back!</h1><p>Organize your priorities and make today count.</p><div class="hero-date" id="heroDate"></div></div><div class="hero-mark">✦</div></section>
+ <section class="inspiration" aria-label="Daily inspiration"><div class="quote-card"><div class="quote-kicker">A NOTE TO YOURSELF</div><div class="quote-text" id="dailyQuote">Small steps every day create a meaningful future.</div><div class="quote-sub">Consistency is more powerful than perfection.</div></div><div class="focus-card gym"><div class="focus-art">01</div><div class="focus-label">MOVE WITH PURPOSE</div><div class="focus-title">Gym & wellness</div><div class="focus-desc">Build strength. Protect your energy.</div></div><div class="focus-card study"><div class="focus-art">02</div><div class="focus-label">INVEST IN YOURSELF</div><div class="focus-title">Study & grow</div><div class="focus-desc">Every lesson takes you forward.</div></div></section>
  <div class="stats">
   <div class="stat"><div class="stat-top"><span class="stat-label">TOTAL TASKS</span><span class="stat-icon purple">✓</span></div><div class="stat-number" id="totalTasks">0</div><div class="stat-caption">Tasks in your list</div></div>
   <div class="stat"><div class="stat-top"><span class="stat-label">COMPLETED</span><span class="stat-icon mint">✓</span></div><div class="stat-number" id="completedTasks">0</div><div class="stat-caption">Tasks accomplished</div></div>
@@ -139,7 +160,7 @@ const safe=value=>String(value==null?"":value);
 let taskFilter="all",calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),selectedDate=dateKey(new Date());
 function parseTime(value){const s=String(value||"").trim().toUpperCase().replace(/\s+/g," ");let m=s.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/);if(!m)return null;let h=Number(m[1]),min=Number(m[2]),ampm=m[3];if(min>59)return null;if(ampm){if(h<1||h>12)return null;h=h%12+(ampm==="PM"?12:0)}else if(h>23)return null;return String(h).padStart(2,"0")+":"+String(min).padStart(2,"0")}
 function formatTime(value){const t=parseTime(value);if(!t)return value;const [h,m]=t.split(":").map(Number);return String(h%12||12).padStart(2,"0")+":"+String(m).padStart(2,"0")+" "+(h>=12?"PM":"AM")}
-function setupDate(){const now=new Date();$("topDate").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});$("heroDate").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});$("greeting").textContent=now.getHours()<12?"Good morning!":now.getHours()<18?"Good afternoon!":"Good evening!";$("scheduleDate").value=dateKey(now);renderCalendar()}
+function setDailyQuote(){const quotes=["Small steps every day create a meaningful future.","You are building a life you will be proud of.","Progress is progress, even when it feels small.","Discipline today creates more freedom tomorrow.","Your goals deserve your time, focus, and patience.","You do not need to be perfect. You need to keep going."];const day=Math.floor(Date.now()/86400000);$("dailyQuote").textContent=quotes[day%quotes.length]}\nfunction setupDate(){const now=new Date();$("topDate").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});$("heroDate").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});$("greeting").textContent=(now.getHours()<12?"Good morning":now.getHours()<18?"Good afternoon":"Good evening")+", Ivonne!";$("scheduleDate").value=dateKey(now);renderCalendar()}
 function addEntry(key,text,date="",extra={}){const data=read(key);data.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),text:text.trim(),date,done:false,notified:false},extra));save(key,data);renderAll()}
 function makeAction(label,action,key,index,extra){const b=document.createElement("button");b.type="button";b.className="mini-btn "+(extra||"");b.textContent=label;b.dataset.action=action;b.dataset.key=key;b.dataset.index=String(index);b.title=action==="edit"?"Edit":"Delete";return b}
 function renderList(key,listId,filter="all"){
@@ -199,7 +220,7 @@ $("importFile").addEventListener("change",async e=>{const file=e.target.files&&e
 function checkReminders(){if(!("Notification"in window)||Notification.permission!=="granted")return;const now=Date.now(),data=read("reminders");let changed=false;data.forEach(item=>{const time=new Date(item.date).getTime();if(!item.notified&&Number.isFinite(time)&&time<=now){try{const notice=new Notification("My Day Planner",{body:item.text,tag:"planner-"+item.id});notice.onclick=()=>{window.focus();notice.close()};item.notified=true;changed=true}catch(error){console.warn("Could not show reminder notification",error)}}});if(changed)save("reminders",data)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkReminders()});
 document.querySelectorAll(".nav-link").forEach(link=>link.addEventListener("click",()=>{document.querySelectorAll(".nav-link").forEach(x=>x.classList.toggle("active",x===link))}));
-setupDate();renderAll();updateNotificationStatus();checkReminders();setInterval(checkReminders,10000);
+setupDate();setDailyQuote();renderAll();updateNotificationStatus();checkReminders();setInterval(checkReminders,10000);
 </script>
 </body>
 </html>
