@@ -108,7 +108,7 @@ footer{text-align:center;padding:30px 10px 8px;color:#a4a9ba;font-size:9px;lette
    <ul class="list" id="tasksList"></ul>
   </section>
   <section class="card" id="schedule"><div class="card-heading"><div class="card-icon amber">◷</div><div><h2>Daily Schedule</h2><p>Plan your time, hour by hour</p></div></div>
-   <form id="scheduleForm"><div class="form-row"><div style="flex:1"><label class="field-label" for="scheduleDate">Date</label><input class="field" type="date" id="scheduleDate" required></div><div style="flex:1"><label class="field-label" for="scheduleTime">Time</label><input class="field" type="time" id="scheduleTime" required></div></div><div class="form-row"><input class="field" id="scheduleInput" placeholder="Activity" required maxlength="180"><button class="btn" type="submit">+ Add</button></div></form>
+   <form id="scheduleForm"><div class="form-row"><div style="flex:1"><label class="field-label" for="scheduleDate">Date</label><input class="field" type="date" id="scheduleDate" required></div><div style="flex:1"><label class="field-label" for="scheduleTime">Time</label><input class="field" type="text" id="scheduleTime" placeholder="e.g. 09:30 or 2:30 PM" inputmode="text" autocomplete="off" required></div></div><div class="form-row"><input class="field" id="scheduleInput" placeholder="Activity" required maxlength="180"><button class="btn" type="submit">+ Add</button></div></form>
    <ul class="list" id="scheduleList"></ul>
   </section>
   <section class="card" id="important"><div class="card-heading"><div class="card-icon coral">☆</div><div><h2>Important Dates</h2><p>Remember special occasions and events</p></div></div>
@@ -136,12 +136,12 @@ const dateKey=(date)=>{const y=date.getFullYear(),m=String(date.getMonth()+1).pa
 const fmt=value=>{if(!value)return "";const parts=value.slice(0,10).split("-").map(Number);return new Date(parts[0],parts[1]-1,parts[2]).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})};
 const safe=value=>String(value==null?"":value);
 let taskFilter="all",calendarMonth=new Date(new Date().getFullYear(),new Date().getMonth(),1),selectedDate=dateKey(new Date());
-function setupDate(){const now=new Date();$("topDate").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});$("heroDate").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});$("greeting").textContent=now.getHours()<12?"Good morning!":now.getHours()<18?"Good afternoon!":"Good evening!";$("scheduleDate").value=dateKey(now);renderCalendar()}
+function parseTime(value){const s=String(value||"").trim().toUpperCase().replace(/\s+/g," ");let m=s.match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/);if(!m)return null;let h=Number(m[1]),min=Number(m[2]),ampm=m[3];if(min>59)return null;if(ampm){if(h<1||h>12)return null;h=h%12+(ampm==="PM"?12:0)}else if(h>23)return null;return String(h).padStart(2,"0")+":"+String(min).padStart(2,"0")}\nfunction formatTime(value){const t=parseTime(value);if(!t)return value;const [h,m]=t.split(":").map(Number);return String(h%12||12).padStart(2,"0")+":"+String(m).padStart(2,"0")+" "+(h>=12?"PM":"AM")}\nfunction setupDate(){const now=new Date();$("topDate").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});$("heroDate").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"});$("greeting").textContent=now.getHours()<12?"Good morning!":now.getHours()<18?"Good afternoon!":"Good evening!";$("scheduleDate").value=dateKey(now);renderCalendar()}
 function addEntry(key,text,date="",extra={}){const data=read(key);data.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),text:text.trim(),date,done:false,notified:false},extra));save(key,data);renderAll()}
 function makeAction(label,action,key,index,extra){const b=document.createElement("button");b.type="button";b.className="mini-btn "+(extra||"");b.textContent=label;b.dataset.action=action;b.dataset.key=key;b.dataset.index=String(index);b.title=action==="edit"?"Edit":"Delete";return b}
 function renderList(key,listId,filter="all"){
  const list=$(listId);list.replaceChildren();let data=read(key).map((item,index)=>({item,index}));
- if(["schedule","important","reminders"].includes(key))data.sort((a,b)=>safe(a.item.date).localeCompare(safe(b.item.date)));
+ if(key==="schedule")data.sort((a,b)=>(safe(a.item.date)+"T"+safe(a.item.time)).localeCompare(safe(b.item.date)+"T"+safe(b.item.time)));else if(["important","reminders"].includes(key))data.sort((a,b)=>safe(a.item.date).localeCompare(safe(b.item.date)));
  const search=key==="tasks"?$("taskSearch").value.toLowerCase().trim():"";
  data=data.filter(({item})=>(filter!=="pending"||!item.done)&&(filter!=="done"||item.done)&&(!search||safe(item.text).toLowerCase().includes(search)));
  if(!data.length){const empty=document.createElement("li");empty.className="empty";empty.textContent=search?"No matching tasks found.":"Nothing here yet. Add your first item!";list.appendChild(empty);return}
@@ -151,7 +151,7 @@ function renderList(key,listId,filter="all"){
   const content=document.createElement("div");content.className="item-text";content.textContent=safe(item.text);
   const meta=document.createElement("span");meta.className="item-meta";
   if(key==="tasks"){const due=item.date?"Due "+fmt(item.date):"No deadline";meta.textContent=due+" · "+(item.priority||"Medium")+" priority"}
-  if(key==="schedule")meta.textContent=(item.date?fmt(item.date)+" · ":"")+"Time: "+(item.time||"");
+  if(key==="schedule")meta.textContent=(item.date?fmt(item.date)+" · ":"")+"Time: "+formatTime(item.time||"");
   if(key==="important")meta.textContent=fmt(item.date);
   if(key==="reminders")meta.textContent=item.date?new Date(item.date).toLocaleString():"";
   if(key==="goals")meta.textContent="Goal progress";
@@ -176,7 +176,7 @@ function renderCalendar(){
 $("prevMonth").addEventListener("click",()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);renderCalendar()});
 $("nextMonth").addEventListener("click",()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);renderCalendar()});
 $("taskForm").addEventListener("submit",e=>{e.preventDefault();const text=$("taskInput").value.trim();if(!text)return;addEntry("tasks",text,$("taskDue").value,{priority:$("taskPriority").value});$("taskInput").value="";$("taskDue").value="";$("taskPriority").value="Medium"});
-$("scheduleForm").addEventListener("submit",e=>{e.preventDefault();const text=$("scheduleInput").value.trim(),date=$("scheduleDate").value,time=$("scheduleTime").value;if(!text||!date||!time)return;addEntry("schedule",text,date,{time});$("scheduleInput").value="";$("scheduleTime").value=""});
+$("scheduleForm").addEventListener("submit",e=>{e.preventDefault();const text=$("scheduleInput").value.trim(),date=$("scheduleDate").value,rawTime=$("scheduleTime").value.trim(),time=parseTime(rawTime);if(!text||!date||!rawTime)return;if(!time){alert("Please enter a valid time, for example 09:30, 14:45, or 2:30 PM.");$("scheduleTime").focus();return}addEntry("schedule",text,date,{time});$("scheduleInput").value="";$("scheduleTime").value=""});
 $("importantForm").addEventListener("submit",e=>{e.preventDefault();const text=$("importantInput").value.trim(),date=$("importantDate").value;if(!text||!date)return;addEntry("important",text,date);$("importantInput").value="";$("importantDate").value=""});
 $("goalForm").addEventListener("submit",e=>{e.preventDefault();const text=$("goalInput").value.trim();if(!text)return;addEntry("goals",text,"",{progress:0});$("goalInput").value=""});
 $("reminderForm").addEventListener("submit",async e=>{e.preventDefault();const text=$("reminderInput").value.trim(),date=$("reminderTime").value;if(!text||!date)return;if("Notification"in window&&Notification.permission==="default"){try{await Notification.requestPermission()}catch{}}addEntry("reminders",text,date);$("reminderInput").value="";$("reminderTime").value=""});
